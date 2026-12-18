@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const Recepcion = require('../src/Recepcion');
+const recepcion = new Recepcion();
+const turno = (mascota, tipo) => ({ mascota, tipo });
+assert.equal(recepcion.llamarSiguiente(), null);
+recepcion.registrarLlegada(turno('General 1', 'General'));
+recepcion.registrarLlegada(turno('Urgencia 1', 'Urgencia'));
+recepcion.registrarLlegada(turno('General 2', 'General'));
+recepcion.registrarLlegada(turno('Urgencia 2', 'Urgencia'));
+assert.equal(recepcion.llamarSiguiente().mascota, 'Urgencia 1');
+assert.equal(recepcion.llamarSiguiente().mascota, 'Urgencia 2');
+assert.equal(recepcion.llamarSiguiente().mascota, 'General 1');
+assert.equal(recepcion.llamarSiguiente().mascota, 'General 2');
+assert.equal(recepcion.llamarSiguiente(), null);
+console.log('Recepción: prioridad y FIFO dentro de cada tipo aprobados.');
