@@ -157,8 +157,8 @@ Una ejecución de referencia en este entorno registró aproximadamente:
 
 | Implementación | Encolar 100.000 | Desencolar 100.000 |
 |---|---:|---:|
-| Cola enlazada | 11,23 ms | 2,57 ms |
-| Arreglo (`push` / `shift`) | 5,86 ms | 577,09 ms |
+| Cola enlazada | 15,63 ms | 3,42 ms |
+| Arreglo (`push` / `shift`) | 6,26 ms | 697,67 ms |
 
 Los tiempos dependen del equipo, la carga y la versión de Node.js; no son constantes universales. Lo importante es la complejidad: `encolar` y `desencolar` de la cola enlazada son O(1), mientras que `push` es O(1) amortizado y `shift` es O(n), porque debe reindexar/desplazar los elementos restantes. Por eso el arreglo puede encolar rápido, pero retirar repetidamente desde el inicio se vuelve costoso.
 
@@ -257,3 +257,7 @@ La simulación también llama a `llamarSiguiente()` con una recepción vacía. E
 ### Verificación integrada
 
 La simulación produce siete atenciones, sin atender a ninguna mascota antes de su llegada. El orden y los tiempos coinciden con el cálculo manual del MiniReto 6. Los promedios se calculan con los turnos de cada tipo, incluyendo a Toby (espera cero) entre las consultas generales.
+
+### Cierre de aceptación v0.2
+
+Se ejecutaron las pruebas automatizadas de nodos, lista, operaciones, cola, recepción, pila/editor y simulación. La salida integrada confirma siete historiales con una atención cada uno y no conserva la captura temporal bajo el paciente equivocado. Los tiempos medidos del benchmark son una observación de una ejecución local y pueden variar al repetirla.
