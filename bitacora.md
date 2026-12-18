@@ -200,3 +200,60 @@ El orden conserva FIFO dentro de cada tipo. Toby ya estaba en consulta cuando ll
 - `estaVacia`: O(1), consulta ambas colas.
 
 La prueba `node pruebas/recepcion.js` verifica que las urgencias se atienden antes que las generales y que se conserva el orden de llegada dentro de cada grupo.
+
+## MiniReto 7: pila y acciones reversibles
+
+`Pila` reutiliza `Nodo` y mantiene una referencia `tope`. Se eligieron nodos para que `apilar` y `desapilar` sean O(1) sin desplazar elementos. La estructura sigue LIFO: el último dato agregado es el primero en salir.
+
+| Método | Complejidad | Motivo |
+|---|---:|---|
+| apilar | O(1) | El nuevo nodo apunta al tope anterior. |
+| desapilar | O(1) | El tope avanza a su siguiente nodo. |
+| verTope | O(1) | Consulta una referencia. |
+| estaVacia | O(1) | Comprueba si tope es null. |
+| tamanio | O(1) | Devuelve el contador. |
+
+`Editor` administra dos pilas: deshacer y rehacer. Cada acción guarda el tipo, la mascota, la atención y, para una eliminación, la atención anterior para poder restaurar su posición. Una acción nueva vacía la pila de rehacer.
+
+### Traza de ocho pasos
+
+Las pilas se muestran desde el tope hacia abajo. El historial corresponde a Lola.
+
+| Paso | Acción | Historial después | Pila deshacer | Pila rehacer |
+|---:|---|---|---|---|
+| 1 | Agregar A | A | agregar A | vacía |
+| 2 | Agregar B | A, B | agregar B; agregar A | vacía |
+| 3 | Eliminar A | B | eliminar A; agregar B; agregar A | vacía |
+| 4 | Deshacer | A, B | agregar B; agregar A | eliminar A |
+| 5 | Deshacer | A | agregar A | agregar B; eliminar A |
+| 6 | Rehacer | A, B | agregar B; agregar A | eliminar A |
+| 7 | Agregar C | A, B, C | agregar C; agregar B; agregar A | vacía |
+| 8 | Rehacer | A, B, C | agregar C; agregar B; agregar A | vacía |
+
+En el paso 7 se vacía la pila de rehacer. Por eso el paso 8 no modifica el historial y devuelve `null`. La prueba `node pruebas/pila-editor.js` verifica la secuencia y el comportamiento LIFO.
+
+## MiniReto 8: Patitas v0.2 integrado
+
+La simulación conecta `Recepcion`, `Cola`, `Editor`, `Pila` y `RegistroClinico`. Al terminar cada consulta se registra la atención en el historial correspondiente.
+
+### Corrección de un error de recepción
+
+En la primera atención se simula el error de guardar la consulta de Toby bajo la mascota Max. Inmediatamente se ejecuta `deshacer()` y luego se registra la misma atención bajo Toby. El resultado final conserva una atención para Toby y una para Max; la atención equivocada no queda duplicada ni en el historial incorrecto.
+
+La simulación también llama a `llamarSiguiente()` con una recepción vacía. El método devuelve `null` y el programa muestra `No hay turnos pendientes.` sin lanzar una excepción.
+
+### Tabla general de estructuras
+
+| Estructura | Principio | Uso en Patitas | Operaciones principales |
+|---|---|---|---|
+| Nodo | Enlace | Unidad que almacena un dato y apunta al siguiente | Acceso a dato/siguiente O(1) |
+| ListaEnlazada | Secuencial | Historial de atenciones por mascota | Agregar inicio/final O(1); buscar/eliminar O(n); recorrer O(n) |
+| Cola | FIFO | Turnos de recepción | Encolar/desencolar/ver frente O(1) |
+| Dos colas en Recepcion | Prioridad + FIFO | Urgencias antes que generales, FIFO dentro de cada tipo | Registrar y llamar O(1) |
+| Pila | LIFO | Historial de acciones reversibles | Apilar/desapilar/ver tope O(1) |
+| Dos pilas en Editor | Deshacer/rehacer | Revertir y reaplicar acciones clínicas | Movimiento entre pilas O(1), aplicar cambios en lista O(n) |
+| Map en RegistroClinico | Clave-valor | Asociar mascota con su historial | Obtener/crear historial O(1) promedio |
+
+### Verificación integrada
+
+La simulación produce siete atenciones, sin atender a ninguna mascota antes de su llegada. El orden y los tiempos coinciden con el cálculo manual del MiniReto 6. Los promedios se calculan con los turnos de cada tipo, incluyendo a Toby (espera cero) entre las consultas generales.
