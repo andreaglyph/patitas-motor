@@ -21,12 +21,17 @@ class Editor {
     let anterior = null;
     let actual = historial.cabeza;
     while (actual !== null && !condicion(actual.dato)) {
-      anterior = actual.dato;
+      anterior = actual;
       actual = actual.siguiente;
     }
     if (actual === null) return null;
     const eliminada = historial.eliminar((dato) => dato === actual.dato);
-    this.deshacerPila.apilar({ tipo: 'eliminar', mascota, atencion: eliminada, anterior });
+    this.deshacerPila.apilar({
+      tipo: 'eliminar',
+      mascota,
+      atencion: eliminada,
+      anterior: anterior === null ? null : anterior.dato
+    });
     this.rehacerPila = new Pila();
     return eliminada;
   }

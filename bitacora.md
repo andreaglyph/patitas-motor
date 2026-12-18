@@ -261,3 +261,64 @@ La simulación produce siete atenciones, sin atender a ninguna mascota antes de 
 ### Cierre de aceptación v0.2
 
 Se ejecutaron las pruebas automatizadas de nodos, lista, operaciones, cola, recepción, pila/editor y simulación. La salida integrada confirma siete historiales con una atención cada uno y no conserva la captura temporal bajo el paciente equivocado. Los tiempos medidos del benchmark son una observación de una ejecución local y pueden variar al repetirla.
+
+## MiniReto 9: catálogo anidado
+
+### Diseño recursivo
+
+| Función | Caso base | Reducción | Combinación |
+|---|---|---|---|
+| `contarServicios` | Una categoría sin subcategorías: cuenta sus servicios | Recorre una subcategoría por llamada | Suma el total propio con los totales de cada rama |
+| `listarCatalogo` | Una categoría sin subcategorías: imprime su nombre y servicios | Llama con cada subcategoría y un nivel mayor | Imprime en el recorrido propio de cada rama |
+| `profundidad` | Una categoría sin subcategorías: devuelve 1 | Llama con cada subcategoría | Toma el máximo de las ramas y suma 1 |
+
+El catálogo original tiene 9 servicios y una profundidad de 3 niveles. Al agregar “Oftalmología” dentro de “Especializada”, tiene 10 servicios y profundidad 4 sin modificar las funciones.
+
+### Traza de `contarServicios(cirugías)`
+
+```text
+contarServicios(Cirugías)
+  contarServicios(Esterilización)
+    cuenta Gata + Perra = 2
+  contarServicios(Limpieza dental)
+    cuenta Con anestesia = 1
+  retorna 0 + 2 + 1 = 3
+```
+
+## MiniReto 10: búsquedas, rutas y paquetes
+
+Las búsquedas revisan primero los servicios propios y continúan por subcategorías. Devuelven inmediatamente al encontrar una coincidencia. `rutaDeServicio` construye el camino al devolver desde cada llamada recursiva.
+
+`precioPaquete` separa la suma recursiva del descuento: suma primero todos los precios y aplica el 10 % una sola vez al final.
+
+Aplicar el descuento dentro de cada llamada daría un resultado incorrecto. Por ejemplo, en una categoría con tres servicios de $100:
+
+- Resultado correcto: (`$100 + $100 + $100`) × 0,90 = `$270`.
+- Error al descontar en cada rama: $90 + $90 + $90 = `$270` puede coincidir en ramas simples, pero un catálogo anidado aplica descuentos repetidos a totales parciales. La clínica debe calcular el 10 % una sola vez sobre el total completo.
+
+## MiniReto 11: lista enlazada recursiva
+
+Las operaciones recursivas usan el caso base `nodo === null`. `tamanioRecursivo`, `costoTotalRecursivo` y `buscarRecursivo` llegan al mismo resultado que sus versiones iterativas.
+
+`imprimirAlReves` llama recursivamente hasta `null` y procesa cada dato al regresar. La pila de llamadas actúa como pila explícita y muestra del nodo más reciente al más antiguo.
+
+Con 100.000 nodos, `tamanioRecursivo()` genera `RangeError: Maximum call stack size exceeded`. La función consume memoria O(n) en la pila, mientras que la versión iterativa usa O(1). Por esa razón se conservó el recorrido iterativo como versión oficial para operaciones de uso general.
+
+| Operación | Iterativa tiempo/memoria | Recursiva tiempo/memoria | Versión oficial |
+|---|---|---|---|
+| Tamaño | O(n) / O(1) | O(n) / O(n) | Iterativa |
+| Costo total | O(n) / O(1) | O(n) / O(n) | Iterativa |
+| Buscar | O(n) / O(1) | O(n) / O(n) | Iterativa |
+| Recorrido inverso | O(n) con estructura auxiliar / O(n) | O(n) / O(n) | Recursiva para demostrar el caso, iterativo normal cuando se necesita rendimiento |
+
+## MiniReto 12: Patitas v1.0
+
+El lanzamiento integra catálogo, recepción, editor, historiales y búsquedas en `demo.js`. Las pruebas finales están en `pruebas/todo.js` y usan casos normales y bordes.
+
+Estructuras elegidas:
+
+- Lista enlazada: historiales con inserción al final en O(1).
+- Cola: sala de espera FIFO.
+- Pila: deshacer y rehacer.
+- Recursión: jerarquías del catálogo y operaciones recursivas didácticas.
+- Map: asociación promedio O(1) entre mascota e historial.
