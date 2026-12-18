@@ -128,3 +128,75 @@ La lista enlazada facilita insertar al inicio y no requiere desplazar elementos.
 | Mía | 2 | $280.000 |
 
 La última vacunación se consulta mediante `buscar`, usando una condición sobre el motivo de la atención.
+
+## MiniReto 5: sala de espera con cola FIFO
+
+La cola reutiliza `Nodo` y conserva dos referencias: `frente` (próximo turno) y `final` (último turno). Encolar enlaza desde el final; desencolar mueve el frente. Ninguna de las dos operaciones recorre la cadena.
+
+```text
+Después de encolar Lola, Toby y Mía:
+frente                                      final
+  |                                           |
+  v                                           v
+[Lola] -> [Toby] -> [Mía] -> null
+
+Después de desencolar una vez:
+frente                     final
+  |                          |
+  v                          v
+[Toby] -> [Mía] -> null
+```
+
+Si se desencola el último nodo, tanto `frente` como `final` vuelven a `null`. Desencolar una cola vacía devuelve `null`.
+
+### Pruebas y rendimiento con 100.000 turnos
+
+`node pruebas/cola.js` verifica cinco turnos en orden FIFO, el frente, el tamaño y los casos de cola vacía. También ejecuta la comparación solicitada con `console.time`.
+
+Una ejecución de referencia en este entorno registró aproximadamente:
+
+| Implementación | Encolar 100.000 | Desencolar 100.000 |
+|---|---:|---:|
+| Cola enlazada | 11,23 ms | 2,57 ms |
+| Arreglo (`push` / `shift`) | 5,86 ms | 577,09 ms |
+
+Los tiempos dependen del equipo, la carga y la versión de Node.js; no son constantes universales. Lo importante es la complejidad: `encolar` y `desencolar` de la cola enlazada son O(1), mientras que `push` es O(1) amortizado y `shift` es O(n), porque debe reindexar/desplazar los elementos restantes. Por eso el arreglo puede encolar rápido, pero retirar repetidamente desde el inicio se vuelve costoso.
+
+| Operación | Cola enlazada | Arreglo |
+|---|---:|---:|
+| Encolar al final | O(1) | O(1) amortizado con `push` |
+| Desencolar al frente | O(1) | O(n) con `shift` |
+| Ver frente | O(1) | O(1) en índice 0 |
+| Consultar tamaño | O(1) con contador | O(1) con `length` |
+
+## MiniReto 6: urgencias primero
+
+La recepción mantiene dos colas FIFO independientes. Cuando el consultorio queda libre, toma primero una urgencia; si no hay urgencias esperando, toma una consulta general. Una consulta que ya comenzó no se interrumpe.
+
+### Cálculo manual de la mañana
+
+Cada consulta dura 20 minutos. El consultorio atiende a Toby desde las 08:00. Las llegadas ocurridas mientras se atiende se acumulan en sus respectivas colas. Al quedar libre el consultorio, se elige la primera urgencia disponible.
+
+| Orden | Mascota | Tipo | Llegada | Inicio | Espera |
+|---:|---|---|---|---|---:|
+| 1 | Toby | General | 08:00 | 08:00 | 0 min |
+| 2 | Luna | Urgencia | 08:10 | 08:20 | 10 min |
+| 3 | Kira | Urgencia | 08:25 | 08:40 | 15 min |
+| 4 | Rocky | Urgencia | 09:00 | 09:00 | 0 min |
+| 5 | Max | General | 08:05 | 09:20 | 75 min |
+| 6 | Simón | General | 08:20 | 09:40 | 80 min |
+| 7 | Nala | General | 08:40 | 10:00 | 80 min |
+
+Promedio de urgencias: (10 + 15 + 0) / 3 = **8,33 minutos**.
+
+Promedio de generales: (0 + 75 + 80 + 80) / 4 = **58,75 minutos**.
+
+El orden conserva FIFO dentro de cada tipo. Toby ya estaba en consulta cuando llegó Luna; por eso la urgencia no lo interrumpe. A las 09:00 Rocky ya llegó y tiene prioridad sobre Max, Simón y Nala.
+
+### Complejidad
+
+- `registrarLlegada`: O(1), porque encola en una de las dos colas.
+- `llamarSiguiente`: O(1), porque consulta cuál cola tiene prioridad y desencola su frente.
+- `estaVacia`: O(1), consulta ambas colas.
+
+La prueba `node pruebas/recepcion.js` verifica que las urgencias se atienden antes que las generales y que se conserva el orden de llegada dentro de cada grupo.
